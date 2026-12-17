@@ -1,0 +1,45 @@
+# Copyright (c) Anand B
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Ssvspmp
+type: privileged
+long_name: VS-level Physical Memory Protection (vSPMP)
+rvi_jira_issue: RVS-4344
+description: |
+  The `Ssvspmp` extension introduces a memory protection layer called Virtual
+  SPMP (vSPMP), a replica of the SPMP placed under the control of VS-mode so
+  that a guest can enforce memory protection within its own guest physical
+  address space. Together with the SPMP, which keeps checking guest accesses
+  under the control of HS-mode, it establishes a two-stage SPMP hierarchy whose
+  checks logically precede those of PMP or ePMP.
+
+  The vSPMP is active for accesses with `V=1` when `vsatp.MODE` is `Bare`.
+  When `vsatp.MODE` is not `Bare`, VS-stage address translation is in effect
+  instead. When `V=0`, the vSPMP is never active.
+
+  The vSPMP is configured through virtual supervisor indirect-access registers
+  that replicate the SPMP registers: `vspmpaddr0` through `vspmpaddr63` and
+  `vspmpcfg0` through `vspmpcfg63`. M-mode and HS-mode access them through
+  `vsiselect` and `vsireg*`, and VS-mode accesses to the SPMP registers through
+  `siselect` and `sireg*` are redirected to the corresponding vSPMP registers.
+  vSPMP entry `i` is selected by writing `0x100+i` to `vsiselect`.
+
+  The specification requires the `Shbare` extension, and requires
+  `vsstatus.SUM` and `vsstatus.MXR` to be writable, and `hstatus.VTVM` to be
+  writable, when `Ssvspmp` is implemented.
+versions:
+  - version: "0.6.0"
+    state: development
+    release_date: "2026-10"
+    url: "https://github.com/riscv/riscv-spmp/blob/spmp-for-hyp-v0.6/spmp-for-hyp/rv-spmp-for-hyp-spec.pdf"
+    repositories:
+      - url: https://github.com/riscv/riscv-spmp
+        branch: main
+requirements:
+  extension:
+    name: Sspmp
+    version: "~> 1.0"
